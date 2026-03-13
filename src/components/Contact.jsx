@@ -1,9 +1,37 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, Instagram, MapPin } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import './Contact.css';
 
 const Contact = () => {
+    const form = useRef();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const sendEmail = (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+
+        emailjs
+            .sendForm(
+                'service_wkrzwwe',
+                'template_fnee4yf',
+                form.current,
+                '_Ln5M0T6f0w867ta7'
+            )
+            .then(
+                () => {
+                    alert('Message successfully sent!');
+                    setIsSubmitting(false);
+                    e.target.reset();
+                },
+                (error) => {
+                    alert('Failed to send the message, please try again.');
+                    console.error('EmailJS Error:', error.text);
+                    setIsSubmitting(false);
+                }
+            );
+    };
     return (
         <section id="contact" className="section-padding contact-section">
             <div className="container">
@@ -45,30 +73,32 @@ const Contact = () => {
                         </div>
                     </div>
 
-                    <form className="contact-form">
+                    <form ref={form} onSubmit={sendEmail} className="contact-form">
                         <div className="form-group">
                             <label>Name</label>
-                            <input type="text" placeholder="Your Name" />
+                            <input type="text" name="name" placeholder="Your Name" required />
                         </div>
                         <div className="form-group">
                             <label>Email</label>
-                            <input type="email" placeholder="Your Email" />
+                            <input type="email" name="email" placeholder="Your Email" required />
                         </div>
                         <div className="form-group">
                             <label>Project Type</label>
-                            <select>
-                                <option>Select Project Type</option>
-                                <option>YouTube Video</option>
-                                <option>Instagram Reel / TikTok</option>
-                                <option>Brand Commercial</option>
-                                <option>Other</option>
+                            <select name="project" required>
+                                <option value="">Select Project Type</option>
+                                <option value="YouTube Video">YouTube Video</option>
+                                <option value="Instagram Reel / TikTok">Instagram Reel / TikTok</option>
+                                <option value="Brand Commercial">Brand Commercial</option>
+                                <option value="Other">Other</option>
                             </select>
                         </div>
                         <div className="form-group">
                             <label>Message</label>
-                            <textarea rows="5" placeholder="Tell me about your project..."></textarea>
+                            <textarea name="message" rows="5" placeholder="Tell me about your project..." required></textarea>
                         </div>
-                        <button type="submit" className="submit-btn">Send Message</button>
+                        <button type="submit" className="submit-btn" disabled={isSubmitting}>
+                            {isSubmitting ? 'Sending...' : 'Send Message'}
+                        </button>
                     </form>
                 </div>
             </div>
